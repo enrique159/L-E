@@ -1708,7 +1708,7 @@ textarea:focus-visible {
   line-height: 0.96;
 }
 
-.guide-card > p:not(.guide-number, .section-kicker, .reserved-note) {
+.guide-card > p:not(.guide-number, .section-kicker, .reserved-note, .palette-hint) {
   max-width: 34rem;
   margin: 1.6rem 0 0;
   color: rgba(45, 53, 54, 0.75);
@@ -1729,6 +1729,14 @@ textarea:focus-visible {
   border-radius: 50%;
   background: var(--swatch);
   box-shadow: 0 3px 10px rgba(45, 53, 54, 0.12);
+}
+
+.guide-card > p.palette-hint {
+  margin: 1.6rem 0 -1.2rem;
+  color: rgba(45, 53, 54, 0.6);
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.6;
 }
 
 .reserved-note {

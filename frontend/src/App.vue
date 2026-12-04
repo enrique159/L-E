@@ -330,20 +330,21 @@
           <article class="guide-card dress-card" data-reveal="left">
             <Shirt :size="32" stroke-width="1.4" aria-hidden="true" />
             <p class="guide-number">01</p>
-            <p class="section-kicker">Código de vestimenta</p>
-            <h3>Formal de jardín</h3>
+            <p class="section-kicker">Qué ponerte</p>
+            <h3>Ven como quieras</h3>
             <p>
-              Telas ligeras, zapatos cómodos y ese look con el que te sientas increíble. La
-              celebración será al aire libre.
+              Aquí no hay reglas: elige eso que te hace sentir increíble. La celebración
+              será al aire libre, así que si te sirve, piensa en telas ligeras y calzado
+              cómodo.
             </p>
+            <p class="palette-hint">Por si te inspira, una paleta sutil en nuestros tonos:</p>
             <div class="palette-row" aria-label="Paleta sugerida">
               <span style="--swatch: #98aa9d"></span>
-              <span style="--swatch: #b3c9d6"></span>
+              <span style="--swatch: #c99f9f"></span>
               <span style="--swatch: #697c70"></span>
               <span style="--swatch: #2d3536"></span>
               <span style="--swatch: #d8c9b8"></span>
             </div>
-            <p class="reserved-note">Blanco, marfil y tonos similares están reservados para la novia.</p>
           </article>
 
           <article class="guide-card gift-card" data-reveal="right">
@@ -623,10 +624,10 @@ const events = [
 const timeline = [
   { icon: MapPin, time: '05:00 PM', title: 'Llegada', text: 'Recepción de invitados y bienvenida.' },
   { icon: Heart, time: '05:30 PM', title: 'Ceremonia', text: 'Intercambio de votos en la Parroquia San Juan Bautista.' },
-  { icon: GlassWater, time: '06:30 PM', title: 'Cóctel', text: 'Fotografías, bocadillos y primeras copas.' },
-  { icon: UtensilsCrossed, time: '07:30 PM', title: 'Cena', text: 'Cena servida, brindis y palabras especiales.' },
-  { icon: Music2, time: '09:00 PM', title: 'Fiesta', text: 'Abrimos la pista para celebrar juntos.' },
-  { icon: MoonStar, time: '12:30 AM', title: 'Hasta pronto', text: 'El final de la fiesta, el inicio de todo.' },
+  { icon: GlassWater, time: '08:30 PM', title: 'Llegada y coctél', text: 'Llegada al salón, fotografías y primeras copas.' },
+  { icon: UtensilsCrossed, time: '09:30 PM', title: 'Cena', text: 'Cena servida, brindis y palabras especiales.' },
+  { icon: Music2, time: '11:00 PM', title: 'Fiesta', text: 'Abrimos la pista para celebrar juntos.' },
+  { icon: MoonStar, time: '01:00 AM', title: 'Hasta pronto', text: 'El final de la fiesta, el inicio de todo.' },
 ]
 
 const recommendations = [
