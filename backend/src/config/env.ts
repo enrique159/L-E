@@ -11,6 +11,13 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+  treenvite: {
+    baseUrl: (process.env.TREENVITE_BASE_URL ?? 'https://api.treenvite.click/api/v1').replace(
+      /\/$/,
+      '',
+    ),
+    apiToken: process.env.TREENVITE_API_TOKEN ?? '',
+  },
   seedAdmin: {
     fullname: process.env.ADMIN_FULLNAME ?? 'Administrador',
     username: process.env.ADMIN_USERNAME ?? 'admin',

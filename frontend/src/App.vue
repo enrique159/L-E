@@ -388,104 +388,131 @@
         <div class="rsvp-intro" data-reveal="left">
           <p class="section-kicker section-kicker-light">Répondez s'il vous plaît</p>
           <h2>¿Nos acompañas?</h2>
-          <p>
-            Agradecemos tu confirmación antes del <strong>15 de diciembre de 2026</strong>. Registra
-            una respuesta por teléfono para ayudarnos a preparar cada detalle.
+          <p v-if="guestId">
+            Esta es tu invitación personal: aquí ves quiénes están incluidos y puedes
+            confirmarnos tu asistencia directamente.
           </p>
+          <p v-else>Abre tu enlace personal para confirmar tu asistencia.</p>
           <div class="rsvp-signature">Lizbeth &amp; Enrique</div>
         </div>
 
         <div class="rsvp-card" data-reveal="right">
-          <form v-if="!rsvpPrepared" :aria-busy="isRsvpSubmitting" @submit.prevent="prepareRsvp">
-            <div class="field-group">
-              <label for="guest-name">Tu nombre</label>
-              <input
-                id="guest-name"
-                v-model.trim="rsvp.name"
-                type="text"
-                autocomplete="name"
-                placeholder="Nombre y apellido"
-                required
-              />
+          <div v-if="guestId" class="invitation-personal">
+            <div v-if="invitationLoading" class="invitation-state" aria-live="polite">
+              <p class="section-kicker">Invitación personal</p>
+              <h3>Buscando tu invitación…</h3>
             </div>
 
-            <div class="field-group">
-              <label for="guest-phone">Teléfono celular</label>
-              <input
-                id="guest-phone"
-                :value="rsvp.phone"
-                type="tel"
-                inputmode="numeric"
-                autocomplete="tel-national"
-                placeholder="(669) 123 4567"
-                maxlength="14"
-                pattern="\(\d{3}\) \d{3} \d{4}"
-                aria-describedby="guest-phone-help"
-                required
-                @input="handlePhoneInput"
-              />
-              <small id="guest-phone-help" class="field-help">
-                Usaremos los 10 dígitos para evitar registros duplicados.
-              </small>
+            <div v-else-if="invitationError" class="invitation-state">
+              <p class="section-kicker">Invitación no encontrada</p>
+              <h3>No pudimos abrir tu invitación</h3>
+              <p>{{ invitationError }}</p>
+              <p>
+                Esta celebración es solo para quienes han sido invitados. Si tienes dudas,
+                comunícate directamente con los novios.
+              </p>
             </div>
 
-            <fieldset class="field-group attendance-options">
-              <legend>¿Podrás acompañarnos?</legend>
-              <label :class="{ selected: rsvp.attendance === 'yes' }">
-                <input v-model="rsvp.attendance" type="radio" value="yes" />
-                <Heart :size="18" aria-hidden="true" />
-                Sí, ahí estaré
-              </label>
-              <label :class="{ selected: rsvp.attendance === 'no' }">
-                <input v-model="rsvp.attendance" type="radio" value="no" />
-                No podré asistir
-              </label>
-            </fieldset>
+            <div v-else-if="invitation">
+              <p class="section-kicker">Invitación personal</p>
+              <h3>Hola, {{ invitation.name }}</h3>
+              <p class="invitation-copy">
+                Esta invitación incluye a
+                {{ invitation.companions.length + 1 }}
+                {{ invitation.companions.length ? 'personas' : 'persona' }}:
+              </p>
 
-            <div v-if="rsvp.attendance === 'yes'" class="field-group">
-              <label for="guest-count">Personas incluidas en tu invitación</label>
-              <select id="guest-count" v-model="rsvp.guests">
-                <option value="1">1 persona</option>
-                <option value="2">2 personas</option>
-                <option value="3">3 personas</option>
-                <option value="4">4 personas</option>
-              </select>
+              <ul class="invitation-party">
+                <li v-for="person in partyList" :key="person.id">
+                  <span>{{ person.name }}</span>
+                  <span class="invitation-pill" :class="`is-${person.rsvp}`">
+                    {{ rsvpLabel(person.rsvp) }}
+                  </span>
+                </li>
+              </ul>
+
+              <p v-if="invitationNotice" class="form-status" role="status">{{ invitationNotice }}</p>
+
+              <div v-if="confirmTarget" class="invitation-verify">
+                <p v-if="confirmTarget === 'confirmed'">
+                  ¿Confirmamos tu asistencia
+                  <template v-if="invitation.companions.length">
+                    y la de tus {{ invitation.companions.length }}
+                    {{ invitation.companions.length === 1 ? 'acompañante' : 'acompañantes' }}</template>?
+                </p>
+                <p v-else>¿Te registramos como que no podrás asistir?</p>
+                <button
+                  class="button button-moss button-full"
+                  type="button"
+                  :disabled="isInvitationSubmitting"
+                  @click="submitInvitationConfirm"
+                >
+                  {{ isInvitationSubmitting ? 'Guardando…' : confirmTarget === 'confirmed' ? 'Sí, confirmar' : 'Sí, avisar' }}
+                </button>
+                <button
+                  class="button button-ghost button-full"
+                  type="button"
+                  :disabled="isInvitationSubmitting"
+                  @click="confirmTarget = null"
+                >
+                  Volver
+                </button>
+              </div>
+
+              <div v-else>
+                <p v-if="invitation.rsvp === 'pending'" class="invitation-copy">
+                  Tu respuesta sigue pendiente. Cuando estés lista o listo, confírmanos:
+                </p>
+                <p v-else-if="invitation.rsvp === 'confirmed'" class="invitation-copy">
+                  {{
+                    canDeclineAfterConfirm
+                      ? 'Tu asistencia está confirmada. Si algo cambia, puedes actualizarla aquí:'
+                      : 'Tu asistencia está confirmada. ¡Gracias!'
+                  }}
+                </p>
+                <p v-else class="invitation-copy">
+                  Registramos que no podrás asistir. Si tus planes cambian, aquí puedes actualizarlo:
+                </p>
+
+                <button
+                  v-if="invitation.rsvp !== 'confirmed'"
+                  class="button button-moss button-full"
+                  type="button"
+                  @click="askConfirm('confirmed')"
+                >
+                  <Heart :size="18" aria-hidden="true" />
+                  {{ invitation.rsvp === 'pending' ? 'Confirmar asistencia' : 'Sí asistiré' }}
+                </button>
+                <button
+                  v-if="invitation.rsvp !== 'declined' && canDeclineAfterConfirm"
+                  class="button button-ghost button-full"
+                  type="button"
+                  @click="askConfirm('declined')"
+                >
+                  No podré asistir
+                </button>
+                <p
+                  v-if="invitation.rsvp === 'confirmed' && !canDeclineAfterConfirm"
+                  class="invitation-copy invitation-cutoff-note"
+                >
+                  Después del 20 de diciembre ya no es posible cambiar tu confirmación aquí.
+                  Si te surge un imprevisto, avísanos directamente.
+                </p>
+                <p v-if="invitation.rsvp === 'pending'" class="invitation-copy invitation-cutoff-note">
+                  ¿No ves tu nombre o tienes dudas? Comunícate directamente con los novios.
+                </p>
+              </div>
+
+              <p v-if="invitationError" class="form-status is-error" role="alert">{{ invitationError }}</p>
             </div>
+          </div>
 
-            <div class="field-group">
-              <label for="guest-note">Mensaje para los novios <span>(opcional)</span></label>
-              <textarea
-                id="guest-note"
-                v-model.trim="rsvp.note"
-                rows="3"
-                placeholder="Alergias, restricciones o un mensaje especial"
-              ></textarea>
-            </div>
-
-            <button
-              class="button button-moss button-full"
-              type="submit"
-              :disabled="isRsvpSubmitting"
-            >
-              {{ isRsvpSubmitting ? 'Guardando respuesta…' : 'Confirmar asistencia' }}
-              <ChevronRight v-if="!isRsvpSubmitting" :size="18" aria-hidden="true" />
-            </button>
-            <p v-if="rsvpError" class="form-status is-error" role="alert">{{ rsvpError }}</p>
-          </form>
-
-          <div v-else class="rsvp-ready">
-            <CircleCheck :size="44" stroke-width="1.35" aria-hidden="true" />
-            <p class="section-kicker">Confirmación recibida</p>
-            <h3>Gracias, guardamos tu respuesta</h3>
-            <p class="rsvp-saved-copy">
-              Tu registro quedó asociado al teléfono {{ rsvp.phone }}.
+          <div v-else class="invitation-state">
+            <p class="section-kicker">Invitación exclusiva</p>
+            <p>
+              Esta celebración es solo para quienes han sido invitados. Si tienes dudas,
+              comunícate directamente con los novios.
             </p>
-            <textarea :value="rsvpMessage" rows="6" readonly aria-label="Mensaje de confirmación"></textarea>
-            <button class="button button-moss button-full" type="button" @click="shareRsvp">
-              <Share2 :size="18" aria-hidden="true" />
-              {{ shareButtonLabel }}
-            </button>
-            <p class="share-status" aria-live="polite">{{ shareStatus }}</p>
           </div>
         </div>
       </section>
@@ -542,14 +569,13 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   ArrowDown,
   ArrowUpRight,
   Baby,
-  ChevronRight,
   Church,
-  CircleCheck,
   Clock3,
   DoorOpen,
   Flower2,
@@ -562,7 +588,6 @@ import {
   PartyPopper,
   Pause,
   Play,
-  Share2,
   Shirt,
   Trees,
   UtensilsCrossed,
@@ -581,22 +606,20 @@ const musicUnavailable = ref(false)
 const musicCurrentTime = ref(0)
 const musicDuration = ref(0)
 const now = ref(new Date())
-const rsvpPrepared = ref(false)
-const isRsvpSubmitting = ref(false)
-const rsvpError = ref('')
-const shareStatus = ref('')
-const canNativeShare = ref(false)
+const route = useRoute()
+const guestId = computed(() => {
+  const param = route.query.guest
+  return typeof param === 'string' && param.trim() ? param.trim() : ''
+})
+const invitation = ref(null)
+const invitationLoading = ref(false)
+const invitationError = ref('')
+const invitationNotice = ref('')
+const confirmTarget = ref(null)
+const isInvitationSubmitting = ref(false)
 const timers = new Set()
 let countdownTimer
 let revealObserver
-
-const rsvp = reactive({
-  name: '',
-  phone: '',
-  attendance: 'yes',
-  guests: '1',
-  note: '',
-})
 
 const events = [
   {
@@ -723,18 +746,109 @@ const formattedMusicTime = computed(() => {
   return `${current} / ${duration}`
 })
 
-const rsvpMessage = computed(() => {
-  const greeting = `Hola Lizbeth y Enrique, soy ${rsvp.name}.`
-  const response =
-    rsvp.attendance === 'yes'
-      ? `Con mucha ilusión confirmo mi asistencia para ${rsvp.guests} ${rsvp.guests === '1' ? 'persona' : 'personas'} a su boda del 9 de enero de 2027.`
-      : 'Lamento no poder acompañarlos el 9 de enero de 2027, pero estaré celebrando su amor a la distancia.'
-  const note = rsvp.note ? `\n\nMensaje: ${rsvp.note}` : ''
+const RSVP_LABELS = { pending: 'Pendiente', confirmed: 'Confirmada', declined: 'Declinó' }
 
-  return `${greeting}\n\n${response}${note}`
+// Después del 20 de diciembre de 2026 ya no se puede cambiar una asistencia
+// confirmada a no asistencia.
+const DECLINE_AFTER_CONFIRM_CUTOFF = new Date(2026, 11, 20, 23, 59, 59, 999)
+const canDeclineAfterConfirm = computed(
+  () => now.value.getTime() <= DECLINE_AFTER_CONFIRM_CUTOFF.getTime(),
+)
+
+const partyList = computed(() => {
+  if (!invitation.value) return []
+  return [
+    { id: invitation.value.id, name: invitation.value.name, rsvp: invitation.value.rsvp },
+    ...invitation.value.companions,
+  ]
 })
 
-const shareButtonLabel = computed(() => (canNativeShare.value ? 'Compartir respuesta' : 'Copiar respuesta'))
+function rsvpLabel(value) {
+  return RSVP_LABELS[value] ?? value
+}
+
+async function loadInvitation() {
+  if (!guestId.value) return
+  invitationLoading.value = true
+  invitationError.value = ''
+  invitationNotice.value = ''
+  confirmTarget.value = null
+
+  try {
+    const response = await fetch(apiUrl(`/api/invitation/${encodeURIComponent(guestId.value)}`))
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(result.message || 'No pudimos abrir tu invitación. Inténtalo de nuevo.')
+    }
+
+    invitation.value = result
+  } catch (error) {
+    invitation.value = null
+    invitationError.value =
+      error instanceof Error ? error.message : 'No pudimos abrir tu invitación. Inténtalo de nuevo.'
+  } finally {
+    invitationLoading.value = false
+  }
+}
+
+function askConfirm(target) {
+  invitationError.value = ''
+  invitationNotice.value = ''
+  confirmTarget.value = target
+}
+
+async function submitInvitationConfirm() {
+  if (!invitation.value || !confirmTarget.value) return
+  if (
+    confirmTarget.value === 'declined' &&
+    invitation.value.rsvp === 'confirmed' &&
+    !canDeclineAfterConfirm.value
+  ) {
+    confirmTarget.value = null
+    invitationError.value =
+      'Después del 20 de diciembre ya no es posible cambiar tu confirmación. Si te surge un imprevisto, avísanos directamente.'
+    return
+  }
+  isInvitationSubmitting.value = true
+  invitationError.value = ''
+
+  try {
+    const response = await fetch(
+      apiUrl(`/api/invitation/${encodeURIComponent(invitation.value.id)}/confirm`),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rsvp: confirmTarget.value, version: invitation.value.version }),
+      },
+    )
+    const result = await response.json().catch(() => ({}))
+
+    if (response.status === 409 && result.invitation) {
+      invitation.value = result.invitation
+      confirmTarget.value = null
+      invitationNotice.value =
+        'Tu invitación cambió mientras la veías; ya la actualizamos. Revísala e inténtalo de nuevo.'
+      return
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || 'No pudimos guardar tu confirmación.')
+    }
+
+    invitation.value = result
+    confirmTarget.value = null
+    invitationNotice.value =
+      result.rsvp === 'confirmed'
+        ? '¡Gracias! Tu asistencia quedó confirmada en treenvite.'
+        : 'Anotado, gracias por avisarnos. ¡Te vamos a extrañar!'
+  } catch (error) {
+    invitationError.value =
+      error instanceof Error ? error.message : 'No pudimos guardar tu confirmación.'
+  } finally {
+    isInvitationSubmitting.value = false
+  }
+}
 
 function padNumber(value) {
   return String(value).padStart(2, '0')
@@ -810,112 +924,9 @@ function updateMusicProgress() {
   musicDuration.value = musicPlayer.value.duration || 0
 }
 
-function handlePhoneInput(event) {
-  rsvp.phone = formatPhone(event.target.value)
-}
-
-function normalizePhone(value) {
-  return value.replace(/\D/g, '').slice(0, 10)
-}
-
-function formatPhone(value) {
-  const digits = normalizePhone(value)
-  if (!digits) return ''
-  if (digits.length <= 3) return `(${digits}`
-  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`
-  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)} ${digits.slice(6)}`
-}
-
-async function prepareRsvp() {
-  rsvpError.value = ''
-  shareStatus.value = ''
-
-  const phone = normalizePhone(rsvp.phone)
-  if (phone.length !== 10) {
-    rsvpError.value = 'Escribe un teléfono celular de 10 dígitos.'
-    return
-  }
-
-  isRsvpSubmitting.value = true
-
-  try {
-    const response = await fetch(apiUrl('/api/rsvps'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: rsvp.name,
-        phone,
-        attendance: rsvp.attendance,
-        guest_count: rsvp.attendance === 'yes' ? Number(rsvp.guests) : 0,
-        note: rsvp.note,
-      }),
-    })
-
-    const result = await response.json().catch(() => ({}))
-
-    if (!response.ok) {
-      if (response.status === 409 && result.code === 'RSVP_PHONE_EXISTS') {
-        throw new Error('Este teléfono ya tiene una confirmación registrada.')
-      }
-
-      throw new Error(result.message || 'No pudimos guardar tu confirmación.')
-    }
-
-    rsvpPrepared.value = true
-  } catch (error) {
-    rsvpError.value =
-      error instanceof Error
-        ? error.message
-        : 'No pudimos conectar con la invitación. Inténtalo nuevamente.'
-  } finally {
-    isRsvpSubmitting.value = false
-  }
-}
-
-async function shareRsvp() {
-  shareStatus.value = ''
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: 'Confirmación · Boda de Lizbeth y Enrique',
-        text: rsvpMessage.value,
-      })
-      shareStatus.value = 'Respuesta compartida. ¡Gracias!'
-      return
-    } catch (error) {
-      if (error?.name === 'AbortError') {
-        shareStatus.value = 'No se compartió nada. Puedes intentarlo cuando quieras.'
-        return
-      }
-    }
-  }
-
-  const copied = await copyText(rsvpMessage.value)
-  shareStatus.value = copied
-    ? 'Respuesta copiada. Ya puedes pegarla en tu conversación con los novios.'
-    : 'Selecciona y copia el mensaje de arriba para enviarlo a los novios.'
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    const textarea = document.createElement('textarea')
-    textarea.value = text
-    textarea.style.position = 'fixed'
-    textarea.style.opacity = '0'
-    document.body.appendChild(textarea)
-    textarea.select()
-    const copied = document.execCommand('copy')
-    textarea.remove()
-    return copied
-  }
-}
-
 onMounted(() => {
   document.body.classList.add('intro-locked')
-  canNativeShare.value = typeof navigator.share === 'function'
+  loadInvitation()
   countdownTimer = window.setInterval(() => {
     now.value = new Date()
   }, 1000)

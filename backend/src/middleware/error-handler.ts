@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
+import { TreenviteError } from '../services/treenvite'
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
@@ -7,6 +8,10 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
       message: 'Validation error',
       errors: err.issues,
     })
+  }
+
+  if (err instanceof TreenviteError) {
+    return res.status(err.status).json({ code: err.code, message: err.message })
   }
 
   if (err instanceof Error) {

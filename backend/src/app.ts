@@ -3,6 +3,7 @@ import express from 'express'
 import { env } from './config/env'
 import { authRouter } from './routes/auth.routes'
 import { guestsRouter } from './routes/guests.routes'
+import { invitationRouter } from './routes/invitation.routes'
 import { rsvpsRouter } from './routes/rsvps.routes'
 import { usersRouter } from './routes/users.routes'
 import { errorHandler } from './middleware/error-handler'
@@ -34,6 +35,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', authRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/guests', guestsRouter)
+app.use('/api/invitation', invitationRouter)
 app.use('/api/rsvps', rsvpsRouter)
 
 app.use(errorHandler)

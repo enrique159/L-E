@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "Treenvite API",
+    "description": "Colección para probar manualmente el API de treenvite (https://treenvite.click/documentacion/api).\n\n1. Crea tu token en treenvite: Evento → API (permiso read para consultar, read_write para confirmar).\n2. Pega el secreto en la variable `token` de esta colección.\n3. Flujo sugerido: Consultar invitado (guarda `version` en variables) → Confirmar asistencia.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.treenvite.click/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "PEGA_AQUI_TU_TOKEN",
+      "type": "string"
+    },
+    {
+      "key": "guestId",
+      "value": "8bdf3135-f41c-4c33-9a70-63f2340e6d85",
+      "type": "string",
+      "description": "Id del invitado a consultar/actualizar (ejemplo de la documentación)."
+    },
+    {
+      "key": "version",
+      "value": "3",
+      "type": "string",
+      "description": "Se actualiza sola al correr 'Consultar invitado'."
+    },
+    {
+      "key": "tableId",
+      "value": "bc861393-0a06-4764-bac2-cf545b3475ab",
+      "type": "string",
+      "description": "Id de mesa (ejemplo de la documentación)."
+    }
+  ],
+  "item": [
+    {
+      "name": "Invitados",
+      "item": [
+        {
+          "name": "Listar invitados",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations/guests?page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "guests"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Página, desde 1" },
+                { "key": "limit", "value": "50", "description": "Resultados por página, máx 200" },
+                { "key": "search", "value": "", "disabled": true, "description": "Busca en nombre, correo o teléfono" },
+                { "key": "rsvp", "value": "", "disabled": true, "description": "pending | confirmed | declined" },
+                { "key": "group", "value": "", "disabled": true, "description": "Nombre exacto del grupo" },
+                { "key": "sort", "value": "", "disabled": true, "description": "name | groupName | rsvp | createdAt" },
+                { "key": "direction", "value": "", "disabled": true, "description": "asc | desc" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tiene items', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.items).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar confirmados",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations/guests?page=1&limit=50&rsvp=confirmed",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "guests"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" },
+                { "key": "rsvp", "value": "confirmed" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar invitado",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations/guests/{{guestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "guests", "{{guestId}}"]
+            },
+            "description": "Guarda la `version` en variables para usarla en el PATCH."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('version', String(j.version));",
+                  "console.log('version guardada: ' + j.version + ' | rsvp: ' + j.rsvp);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar asistencia (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rsvp\": \"confirmed\",\n  \"companions\": 1,\n  \"companionNames\": [\"María López\"],\n  \"version\": {{version}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/integrations/guests/{{guestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "guests", "{{guestId}}"]
+            },
+            "description": "Requiere token read_write. Corre primero 'Consultar invitado' para tener la version vigente. Si otro cambio ocurrió entremedio, responde 409 GUEST_VERSION_CONFLICT. companionNames es opcional (null si no hay nombres)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('version', String(j.version));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Declinar asistencia (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rsvp\": \"declined\",\n  \"version\": {{version}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/integrations/guests/{{guestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "guests", "{{guestId}}"]
+            },
+            "description": "Requiere token read_write. Corre primero 'Consultar invitado' para tener la version vigente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mesas y asientos (solo lectura)",
+      "item": [
+        {
+          "name": "Listar mesas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations/tables?page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "tables"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" },
+                { "key": "spaceId", "value": "", "disabled": true, "description": "Filtro opcional por espacio" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar mesa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations/tables/{{tableId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "tables", "{{tableId}}"]
+            },
+            "description": "El detalle incluye los titulares asignados y plazas ocupadas."
+          }
+        }
+      ]
+    }
+  ]
+}
