@@ -53,6 +53,44 @@
               <span class="envelope-flap envelope-flap-left"></span>
               <span class="envelope-flap envelope-flap-right"></span>
               <span class="envelope-flap envelope-flap-bottom"></span>
+              <svg class="envelope-flowers" viewBox="0 0 260 190" fill="none" aria-hidden="true">
+                <defs>
+                  <g id="cloud-flower">
+                    <circle cx="0" cy="-3.1" r="2.6" />
+                    <circle cx="3" cy="-0.9" r="2.6" />
+                    <circle cx="1.9" cy="2.6" r="2.6" />
+                    <circle cx="-1.9" cy="2.6" r="2.6" />
+                    <circle cx="-3" cy="-0.9" r="2.6" />
+                    <circle cx="0" cy="0" r="1.25" fill="#d8cba8" />
+                  </g>
+                </defs>
+                <g stroke="#d5dfc9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M25 174C69 145 99 119 135 88C163 64 189 43 224 22" stroke-width="2" />
+                  <path d="M76 137C75 119 68 110 56 101M94 122C111 116 122 108 130 94M112 108C110 92 101 83 90 77M134 89C151 88 166 81 178 72M146 78C143 63 136 53 126 46M166 62C183 62 196 56 208 47M180 52C177 40 172 32 164 26M197 40C211 39 224 34 236 28" stroke-width="1.25" />
+                  <path d="M57 101L48 88M57 101L66 89M90 77L82 63M90 77L103 68M126 46L120 32M126 46L140 36M164 26L158 13M164 26L177 17M178 72L188 61M178 72L189 76M208 47L218 38M208 47L221 52M130 94L140 83M130 94L143 96" stroke-width="0.9" />
+                </g>
+                <g fill="#fbfaf4">
+                  <use href="#cloud-flower" x="48" y="88" />
+                  <use href="#cloud-flower" x="66" y="89" />
+                  <use href="#cloud-flower" x="82" y="63" />
+                  <use href="#cloud-flower" x="103" y="68" />
+                  <use href="#cloud-flower" x="120" y="32" />
+                  <use href="#cloud-flower" x="140" y="36" />
+                  <use href="#cloud-flower" x="158" y="13" />
+                  <use href="#cloud-flower" x="177" y="17" />
+                  <use href="#cloud-flower" x="188" y="61" />
+                  <use href="#cloud-flower" x="189" y="76" />
+                  <use href="#cloud-flower" x="218" y="38" />
+                  <use href="#cloud-flower" x="221" y="52" />
+                  <use href="#cloud-flower" x="236" y="28" />
+                  <use href="#cloud-flower" x="224" y="22" />
+                  <use href="#cloud-flower" x="140" y="83" />
+                  <use href="#cloud-flower" x="143" y="96" />
+                  <circle cx="73" cy="74" r="2.5" /><circle cx="108" cy="52" r="2.2" />
+                  <circle cx="151" cy="42" r="2.5" /><circle cx="195" cy="26" r="2.2" />
+                  <circle cx="200" cy="67" r="2.5" /><circle cx="231" cy="43" r="2.2" />
+                </g>
+              </svg>
               <span class="wax-seal">
                 <span class="wax-inner">L <b>·</b> E</span>
               </span>
@@ -114,16 +152,17 @@
           </a>
         </div>
 
-        <div class="hero-visual" aria-label="Fotografía de boda de referencia">
-          <div class="hero-photo-mat">
-            <img
-              src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=86"
-              alt="Decoración floral elegante de una ceremonia de boda"
-              width="1400"
-              height="1750"
-              fetchpriority="high"
-            />
-            <span class="photo-number">01</span>
+        <div class="hero-visual" role="img" aria-label="Fotografías de Lizbeth y Enrique">
+          <div class="hero-photo-stack" aria-hidden="true">
+            <div v-for="(photo, index) in heroPhotos" :key="photo" class="hero-photo-mat">
+              <img
+                v-image-fade
+                :src="photo"
+                alt=""
+                :fetchpriority="index === 0 ? 'high' : 'auto'"
+              />
+              <span class="photo-number">{{ String(index + 1).padStart(2, '0') }}</span>
+            </div>
           </div>
           <div class="hero-seal" aria-hidden="true">L · E</div>
           <p class="hero-side-note">Nueve · Enero · Dos mil veintisiete</p>
@@ -139,23 +178,24 @@
         <div class="story-photos" data-reveal="left">
           <div class="story-photo story-photo-main">
             <img
-              src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85"
-              alt="Pareja celebrando su boda entre árboles"
-              width="960"
-              height="1200"
+              v-image-fade
+              src="/photos/presentation/0A2A9795.jpg"
+              alt="Lizbeth y Enrique se besan junto al mar al atardecer"
+              width="5464"
+              height="8192"
               loading="lazy"
             />
           </div>
           <div class="story-photo story-photo-detail">
             <img
-              src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=700&q=85"
-              alt="Detalle romántico de una pareja el día de su boda"
-              width="560"
-              height="700"
+              v-image-fade
+              src="/photos/presentation/0A2A9620.jpg"
+              alt="Lizbeth abraza a Enrique frente al mar"
+              width="5464"
+              height="8192"
               loading="lazy"
             />
           </div>
-          <p class="hand-note">Tú, yo<br />y todos los días.</p>
         </div>
 
         <div class="story-copy" data-reveal="right">
@@ -166,7 +206,7 @@
             latir.
           </p>
           <p class="body-copy">
-            Cada risa, cada viaje y cada día cotidiano nos trajo hasta aquí. Hoy abrimos un nuevo
+            Cada risa, cada viaje y cada día nos trajeron hasta aquí. Hoy abrimos un nuevo
             capítulo y nos hace inmensamente felices saber que tú estarás presente.
           </p>
 
@@ -253,7 +293,7 @@
         <header class="section-heading centered" data-reveal="up">
           <p class="section-kicker">Dónde nos encontraremos</p>
           <h2 class="section-title">Ceremonia &amp; celebración</h2>
-          <p>Dos momentos, un mismo lugar y todas las ganas de compartirlos contigo.</p>
+          <p>Dos momentos especiales que nos llenan de ilusión compartir contigo.</p>
         </header>
 
         <div class="event-cards">
@@ -263,7 +303,7 @@
             </div>
             <p class="event-type">{{ event.type }}</p>
             <h3>{{ event.title }}</h3>
-            <p class="event-time">{{ event.time }}</p>
+            <p class="event-time">Llegada · {{ event.time }}</p>
             <p v-if="event.place" class="event-place">{{ event.place }}</p>
             <p class="event-address">{{ event.address }}</p>
             <a :href="event.map" target="_blank" rel="noreferrer">
@@ -305,19 +345,31 @@
         </div>
       </section>
 
-      <section class="photo-break" aria-label="Un momento de nuestra historia">
-        <img
-          src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=1800&q=86"
-          alt="Celebración de boda al aire libre con luces cálidas"
-          width="1800"
-          height="1100"
-          loading="lazy"
-        />
-        <div class="photo-break-overlay"></div>
-        <blockquote data-reveal="up">
-          <span>“</span>
-          Que todos nuestros días tengan un poco de la alegría de esta noche.
-        </blockquote>
+      <section class="gallery-section" aria-labelledby="gallery-title">
+        <header class="gallery-heading" data-reveal="up">
+          <p class="section-kicker">Nuestra historia en imágenes</p>
+          <h2 id="gallery-title">Entre todos nuestros recuerdos, nuestro lugar favorito siempre será juntos.</h2>
+        </header>
+        <div class="gallery-grid">
+          <button
+            v-for="(photo, index) in galleryPhotos"
+            :key="photo.file"
+            class="gallery-photo"
+            :class="photo.shape"
+            type="button"
+            :aria-label="`Ampliar fotografía ${index + 1} de ${galleryPhotos.length}`"
+            @click="openGalleryPhoto(photo, index)"
+          >
+            <img v-image-fade :src="`/photos/gallery-preview/${photo.file}`" alt="" loading="lazy" />
+          </button>
+        </div>
+
+        <dialog ref="galleryDialog" class="gallery-dialog" aria-label="Fotografía ampliada" @click.self="galleryDialog?.close()" @close="closeGalleryPhoto">
+          <button class="gallery-close" type="button" aria-label="Cerrar fotografía" autofocus @click="galleryDialog?.close()">
+            <X :size="24" aria-hidden="true" />
+          </button>
+          <img v-if="selectedGalleryPhoto" v-image-fade :src="`/photos/gallery-large/${selectedGalleryPhoto.file}`" :alt="`Fotografía ${selectedGalleryIndex + 1} de Lizbeth y Enrique`" />
+        </dialog>
       </section>
 
       <section class="guide-section section-shell">
@@ -337,13 +389,25 @@
               será al aire libre, así que si te sirve, piensa en telas ligeras y calzado
               cómodo.
             </p>
-            <p class="palette-hint">Por si te inspira, una paleta sutil en nuestros tonos:</p>
-            <div class="palette-row" aria-label="Paleta sugerida">
-              <span style="--swatch: #98aa9d"></span>
-              <span style="--swatch: #c99f9f"></span>
-              <span style="--swatch: #697c70"></span>
-              <span style="--swatch: #2d3536"></span>
-              <span style="--swatch: #d8c9b8"></span>
+            <button
+              class="palette-toggle"
+              type="button"
+              :aria-expanded="paletteVisible"
+              aria-controls="dress-palette"
+              @click="paletteVisible = !paletteVisible"
+            >
+              {{ paletteVisible ? 'Ocultar paleta de colores' : 'Mostrar paleta de colores' }}
+              <ChevronDown :size="16" :class="{ 'is-open': paletteVisible }" aria-hidden="true" />
+            </button>
+            <div id="dress-palette" v-show="paletteVisible">
+              <p class="palette-hint">Por si te inspira, una paleta sutil en nuestros tonos:</p>
+              <div class="palette-row" aria-label="Paleta sugerida">
+                <span style="--swatch: #98aa9d"></span>
+                <span style="--swatch: #c99f9f"></span>
+                <span style="--swatch: #697c70"></span>
+                <span style="--swatch: #2d3536"></span>
+                <span style="--swatch: #d8c9b8"></span>
+              </div>
             </div>
           </article>
 
@@ -520,10 +584,11 @@
       <footer class="closing-section">
         <div class="closing-photo" data-reveal="left">
           <img
-            src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1200&q=86"
-            alt="Pareja compartiendo un momento romántico al atardecer"
-            width="1000"
-            height="1250"
+            v-image-fade
+            src="/photos/final_question/0A2A0017.jpg"
+            alt="Lizbeth y Enrique abrazados en la playa al atardecer"
+            width="5464"
+            height="8192"
             loading="lazy"
           />
           <span aria-hidden="true">L · E</span>
@@ -575,6 +640,7 @@ import {
   ArrowDown,
   ArrowUpRight,
   Baby,
+  ChevronDown,
   Church,
   Clock3,
   DoorOpen,
@@ -590,11 +656,78 @@ import {
   Play,
   Shirt,
   Trees,
+  UsersRound,
   UtensilsCrossed,
+  X,
 } from '@lucide/vue'
 import { apiUrl } from './config/api'
 
+const imageFadeHandlers = new WeakMap()
+const vImageFade = {
+  beforeMount(image) {
+    image.classList.add('image-fade')
+    let revealing = false
+    const reveal = async () => {
+      if (revealing) return
+      revealing = true
+      try {
+        await image.decode()
+      } catch {
+        // A loaded image can still be displayed if decoding is unavailable or fails.
+      }
+      image.classList.add('is-loaded')
+    }
+    const showError = () => image.classList.remove('image-fade')
+    imageFadeHandlers.set(image, { reveal, showError })
+    image.addEventListener('load', reveal)
+    image.addEventListener('error', showError)
+  },
+  mounted(image) {
+    if (image.complete && image.naturalWidth > 0) imageFadeHandlers.get(image).reveal()
+    else if (image.complete && image.currentSrc) imageFadeHandlers.get(image).showError()
+  },
+  unmounted(image) {
+    const handlers = imageFadeHandlers.get(image)
+    image.removeEventListener('load', handlers.reveal)
+    image.removeEventListener('error', handlers.showError)
+    imageFadeHandlers.delete(image)
+  },
+}
+
 const EVENT_DATE = new Date('2027-01-09T17:30:00-07:00')
+const heroPhotos = [
+  '/photos/hero_carousell/0A2A9586.jpg',
+  '/photos/hero_carousell/0A2A9634.jpg',
+  '/photos/hero_carousell/0A2A9849.jpg',
+]
+const galleryPhotos = [
+  { file: '0A2A9667.jpg', shape: 'is-wide' },
+  { file: '0A2A9778.jpg', shape: 'is-tall' },
+  { file: '0A2A9793.jpg', shape: 'is-tall' },
+  { file: '0A2A9671.jpg', shape: 'is-wide' },
+  { file: '0A2A9824.jpg', shape: '' },
+  { file: '0A2A9845.jpg', shape: '' },
+  { file: '0A2A9853.jpg', shape: 'is-wide' },
+  { file: '0A2A9946.jpg', shape: 'is-tall' },
+  { file: '0A2A9916.jpg', shape: '' },
+  { file: '0A2A9977.jpg', shape: 'is-wide' },
+]
+const galleryDialog = ref(null)
+const selectedGalleryPhoto = ref(null)
+const selectedGalleryIndex = ref(0)
+
+async function openGalleryPhoto(photo, index) {
+  selectedGalleryPhoto.value = photo
+  selectedGalleryIndex.value = index
+  await nextTick()
+  galleryDialog.value?.showModal()
+  document.body.classList.add('gallery-open')
+}
+
+function closeGalleryPhoto() {
+  document.body.classList.remove('gallery-open')
+  selectedGalleryPhoto.value = null
+}
 
 const gateVisible = ref(true)
 const introState = ref('sealed')
@@ -602,6 +735,7 @@ const invitationReady = ref(false)
 const mainContent = ref(null)
 const musicPlayer = ref(null)
 const isMusicPlaying = ref(false)
+const paletteVisible = ref(false)
 const musicUnavailable = ref(false)
 const musicCurrentTime = ref(0)
 const musicDuration = ref(0)
@@ -627,7 +761,7 @@ const events = [
     number: '01',
     type: 'Ceremonia',
     title: 'Parroquia San Juan Bautista',
-    time: '05:30 PM',
+    time: '05:00 PM',
     place: '',
     address: 'Sierra San Pedro Mártir Esq. Sierra de la Victoria, 8 de Octubre 2da Secc.',
     map: 'https://www.google.com/maps/search/?api=1&query=Parroquia+San+Juan+Bautista+Sierra+San+Pedro+M%C3%A1rtir+Esq.+Sierra+de+la+Victoria%2C+8+de+Octubre+2da+Secc.',
@@ -635,10 +769,10 @@ const events = [
   {
     icon: PartyPopper,
     number: '02',
-    type: 'Recepción',
-    title: 'Cena & celebración',
-    time: '09:00 PM',
-    place: 'Jardín La Ceiba',
+    type: 'Cena & celebración',
+    title: 'Jardín La Ceiba',
+    time: '08:30 PM',
+    place: '',
     address: 'Belisario Domínguez Esq. Lic. Benito Juárez, Centro.',
     map: 'https://maps.app.goo.gl/KAWMUqmaKwCMxMrm9',
   },
@@ -668,6 +802,11 @@ const recommendations = [
     icon: Trees,
     title: 'Celebración al aire libre',
     text: 'Elige calzado cómodo y considera una capa ligera para la noche.',
+  },
+  {
+    icon: UsersRound,
+    title: 'Invitación personal',
+    text: 'Hemos reservado un lugar para quienes aparecen en tu invitación. Gracias por comprender que no podemos recibir acompañantes adicionales.',
   },
 ]
 
@@ -948,6 +1087,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.body.classList.remove('intro-locked')
+  document.body.classList.remove('gallery-open')
   window.clearInterval(countdownTimer)
   timers.forEach((timer) => window.clearTimeout(timer))
   revealObserver?.disconnect()
