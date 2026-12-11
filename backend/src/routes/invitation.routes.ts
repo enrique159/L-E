@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { validateBody } from '../middleware/validate'
+import { requireOpenRsvp } from '../middleware/rsvp-deadline'
 import {
   getTreenviteGuest,
   TreenviteError,
@@ -67,7 +68,7 @@ invitationRouter.get('/:id', async (req, res, next) => {
   }
 })
 
-invitationRouter.post('/:id/confirm', validateBody(confirmSchema), async (req, res, next) => {
+invitationRouter.post('/:id/confirm', requireOpenRsvp, validateBody(confirmSchema), async (req, res, next) => {
   try {
     const { id } = invitationIdSchema.parse({ id: req.params.id })
 

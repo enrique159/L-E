@@ -5,6 +5,7 @@ import { AppDataSource } from '../config/data-source'
 import { Rsvp } from '../entities/Rsvp'
 import { authGuard, requireRole } from '../middleware/auth'
 import { validateBody } from '../middleware/validate'
+import { requireOpenRsvp } from '../middleware/rsvp-deadline'
 
 const rsvpCreateSchema = z
   .object({
@@ -51,7 +52,7 @@ const rsvpUpdateSchema = z
 
 export const rsvpsRouter = Router()
 
-rsvpsRouter.post('/', validateBody(rsvpCreateSchema), async (req, res) => {
+rsvpsRouter.post('/', requireOpenRsvp, validateBody(rsvpCreateSchema), async (req, res) => {
   const repository = AppDataSource.getRepository(Rsvp)
   const response = repository.create({
     name: req.body.name,

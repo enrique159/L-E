@@ -457,6 +457,10 @@
             confirmarnos tu asistencia directamente.
           </p>
           <p v-else>Abre tu enlace personal para confirmar tu asistencia.</p>
+          <p>
+            Por favor confirma a más tardar el <strong>20 de diciembre de 2026</strong>.
+            Si no confirmas para entonces, tu invitación caducará y no será válida para asistir.
+          </p>
           <div class="rsvp-signature">Lizbeth &amp; Enrique</div>
         </div>
 
@@ -467,7 +471,7 @@
               <h3>Buscando tu invitación…</h3>
             </div>
 
-            <div v-else-if="invitationError" class="invitation-state">
+            <div v-else-if="invitationError && !invitation" class="invitation-state">
               <p class="section-kicker">Invitación no encontrada</p>
               <h3>No pudimos abrir tu invitación</h3>
               <p>{{ invitationError }}</p>
@@ -497,7 +501,21 @@
 
               <p v-if="invitationNotice" class="form-status" role="status">{{ invitationNotice }}</p>
 
-              <div v-if="confirmTarget" class="invitation-verify">
+              <div v-if="isRsvpClosed">
+                <p v-if="invitation.rsvp === 'confirmed'" class="invitation-copy">
+                  Tu asistencia está confirmada. ¡Gracias! El plazo para modificar tu respuesta ha terminado;
+                  si surge un imprevisto, avísanos directamente.
+                </p>
+                <p v-else-if="invitation.rsvp === 'pending'" class="invitation-copy">
+                  El plazo para confirmar ha terminado. Como no recibimos tu confirmación,
+                  tu invitación ha caducado y ya no es válida para asistir.
+                </p>
+                <p v-else class="invitation-copy">
+                  Registramos que no podrás asistir. El plazo para cambiar tu respuesta ha terminado.
+                </p>
+              </div>
+
+              <div v-else-if="confirmTarget" class="invitation-verify">
                 <p v-if="confirmTarget === 'confirmed'">
                   ¿Confirmamos tu asistencia
                   <template v-if="invitation.companions.length">
@@ -528,11 +546,7 @@
                   Tu respuesta sigue pendiente. Cuando estés lista o listo, confírmanos:
                 </p>
                 <p v-else-if="invitation.rsvp === 'confirmed'" class="invitation-copy">
-                  {{
-                    canDeclineAfterConfirm
-                      ? 'Tu asistencia está confirmada. Si algo cambia, puedes actualizarla aquí:'
-                      : 'Tu asistencia está confirmada. ¡Gracias!'
-                  }}
+                  Tu asistencia está confirmada. Si algo cambia, puedes actualizarla aquí:
                 </p>
                 <p v-else class="invitation-copy">
                   Registramos que no podrás asistir. Si tus planes cambian, aquí puedes actualizarlo:
@@ -548,20 +562,13 @@
                   {{ invitation.rsvp === 'pending' ? 'Confirmar asistencia' : 'Sí asistiré' }}
                 </button>
                 <button
-                  v-if="invitation.rsvp !== 'declined' && canDeclineAfterConfirm"
+                  v-if="invitation.rsvp !== 'declined'"
                   class="button button-ghost button-full"
                   type="button"
                   @click="askConfirm('declined')"
                 >
                   No podré asistir
                 </button>
-                <p
-                  v-if="invitation.rsvp === 'confirmed' && !canDeclineAfterConfirm"
-                  class="invitation-copy invitation-cutoff-note"
-                >
-                  Después del 20 de diciembre ya no es posible cambiar tu confirmación aquí.
-                  Si te surge un imprevisto, avísanos directamente.
-                </p>
                 <p v-if="invitation.rsvp === 'pending'" class="invitation-copy invitation-cutoff-note">
                   ¿No ves tu nombre o tienes dudas? Comunícate directamente con los novios.
                 </p>
@@ -751,6 +758,7 @@ const invitationError = ref('')
 const invitationNotice = ref('')
 const confirmTarget = ref(null)
 const isInvitationSubmitting = ref(false)
+const rsvpClosedByServer = ref(false)
 const timers = new Set()
 let countdownTimer
 let revealObserver
@@ -887,12 +895,9 @@ const formattedMusicTime = computed(() => {
 
 const RSVP_LABELS = { pending: 'Pendiente', confirmed: 'Confirmada', declined: 'Declinó' }
 
-// Después del 20 de diciembre de 2026 ya no se puede cambiar una asistencia
-// confirmada a no asistencia.
-const DECLINE_AFTER_CONFIRM_CUTOFF = new Date(2026, 11, 20, 23, 59, 59, 999)
-const canDeclineAfterConfirm = computed(
-  () => now.value.getTime() <= DECLINE_AFTER_CONFIRM_CUTOFF.getTime(),
-)
+// Medianoche del 21 de diciembre de 2026 en Mazatlán (UTC-7).
+const RSVP_CLOSES_AT = Date.parse('2026-12-21T07:00:00Z')
+const isRsvpClosed = computed(() => rsvpClosedByServer.value || now.value.getTime() >= RSVP_CLOSES_AT)
 
 const partyList = computed(() => {
   if (!invitation.value) return []
@@ -932,6 +937,7 @@ async function loadInvitation() {
 }
 
 function askConfirm(target) {
+  if (Date.now() >= RSVP_CLOSES_AT || rsvpClosedByServer.value) return
   invitationError.value = ''
   invitationNotice.value = ''
   confirmTarget.value = target
@@ -939,14 +945,9 @@ function askConfirm(target) {
 
 async function submitInvitationConfirm() {
   if (!invitation.value || !confirmTarget.value) return
-  if (
-    confirmTarget.value === 'declined' &&
-    invitation.value.rsvp === 'confirmed' &&
-    !canDeclineAfterConfirm.value
-  ) {
+  if (Date.now() >= RSVP_CLOSES_AT || rsvpClosedByServer.value) {
     confirmTarget.value = null
-    invitationError.value =
-      'Después del 20 de diciembre ya no es posible cambiar tu confirmación. Si te surge un imprevisto, avísanos directamente.'
+    now.value = new Date()
     return
   }
   isInvitationSubmitting.value = true
@@ -962,6 +963,12 @@ async function submitInvitationConfirm() {
       },
     )
     const result = await response.json().catch(() => ({}))
+
+    if (result.code === 'RSVP_CLOSED') {
+      rsvpClosedByServer.value = true
+      confirmTarget.value = null
+      return
+    }
 
     if (response.status === 409 && result.invitation) {
       invitation.value = result.invitation
