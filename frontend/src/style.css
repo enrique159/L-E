@@ -313,7 +313,7 @@ textarea:focus-visible {
 .rsvp-dropdown-trigger.is-declined, .rsvp-dropdown-option.is-declined { color: #8a5656; }
 .rsvp-dropdown-trigger:hover, .rsvp-dropdown-trigger.is-open { border-color: #7e9283; background: #fff; }
 .rsvp-dropdown-trigger:disabled { opacity: 0.6; cursor: wait; }
-.rsvp-dropdown-trigger:focus-visible, .rsvp-dropdown-option:has(input:focus-visible) {
+.rsvp-dropdown-trigger:focus-visible, .rsvp-dropdown-option:focus-visible {
   outline: 2px solid #617e6c;
   outline-offset: 2px;
 }
@@ -337,15 +337,19 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  width: 100%;
   min-height: 2.5rem;
   padding: 0.5rem 0.6rem;
+  border: 0;
   border-radius: 0.35rem;
+  background: transparent;
   color: #5d6560;
+  font: inherit;
   font-size: 0.8rem;
+  text-align: left;
   cursor: pointer;
 }
 .rsvp-dropdown-option:hover, .rsvp-dropdown-option.is-selected { background: #f0f3ee; }
-.rsvp-dropdown-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .rsvp-dropdown-check { margin-left: auto; }
 .sr-only {
   position: absolute;

@@ -15,21 +15,13 @@
       <span>{{ selected.label }}</span>
       <ChevronDown class="rsvp-dropdown-chevron" :size="16" aria-hidden="true" />
     </button>
-    <fieldset v-if="open" :id="menuId" class="rsvp-dropdown-menu">
-      <legend class="sr-only">Asistencia de {{ name }}</legend>
-      <label v-for="option in options" :key="option.value" class="rsvp-dropdown-option" :class="[`is-${option.value}`, { 'is-selected': modelValue === option.value }]">
-        <input
-          :checked="modelValue === option.value"
-          type="radio"
-          :name="menuId"
-          :value="option.value"
-          @change="choose(option.value)"
-        />
+    <div v-if="open" :id="menuId" class="rsvp-dropdown-menu" role="group" :aria-label="`Asistencia de ${name}`" @pointerdown.prevent>
+      <button v-for="option in options" :key="option.value" type="button" class="rsvp-dropdown-option" :class="[`is-${option.value}`, { 'is-selected': modelValue === option.value }]" :aria-pressed="modelValue === option.value" @click="choose(option.value)">
         <component :is="option.icon" :size="17" aria-hidden="true" />
         <span>{{ option.label }}</span>
         <Check v-if="modelValue === option.value" class="rsvp-dropdown-check" :size="15" aria-hidden="true" />
-      </label>
-    </fieldset>
+      </button>
+    </div>
   </div>
 </template>
 
@@ -58,7 +50,7 @@ async function toggle() {
   open.value = !open.value
   if (open.value) {
     await nextTick()
-    root.value?.querySelector('input:checked')?.focus()
+    root.value?.querySelector('.rsvp-dropdown-option.is-selected')?.focus()
   }
 }
 function closeAndFocus() {
@@ -70,11 +62,8 @@ function choose(value) {
   if (value !== props.modelValue) emit('update:modelValue', value)
   closeAndFocus()
 }
-function handleFocusOut() {
-  // El foco puede salir antes de que el clic en la etiqueta active el radio.
-  setTimeout(() => {
-    if (!root.value?.contains(document.activeElement)) open.value = false
-  }, 0)
+function handleFocusOut(event) {
+  if (!root.value?.contains(event.relatedTarget)) open.value = false
 }
 function handlePointerDown(event) {
   if (!root.value?.contains(event.target)) open.value = false
