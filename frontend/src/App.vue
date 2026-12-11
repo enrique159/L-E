@@ -179,7 +179,7 @@
           <div class="story-photo story-photo-main">
             <img
               v-image-fade
-              src="/photos/presentation/0A2A9795.jpg"
+              src="/photos/presentation/0A2A9795.webp"
               alt="Lizbeth y Enrique se besan junto al mar al atardecer"
               width="5464"
               height="8192"
@@ -189,7 +189,7 @@
           <div class="story-photo story-photo-detail">
             <img
               v-image-fade
-              src="/photos/presentation/0A2A9620.jpg"
+              src="/photos/presentation/0A2A9620.webp"
               alt="Lizbeth abraza a Enrique frente al mar"
               width="5464"
               height="8192"
@@ -585,7 +585,7 @@
         <div class="closing-photo" data-reveal="left">
           <img
             v-image-fade
-            src="/photos/final_question/0A2A0017.jpg"
+            src="/photos/final_question/0A2A0017.webp"
             alt="Lizbeth y Enrique abrazados en la playa al atardecer"
             width="5464"
             height="8192"
@@ -696,21 +696,21 @@ const vImageFade = {
 
 const EVENT_DATE = new Date('2027-01-09T17:30:00-07:00')
 const heroPhotos = [
-  '/photos/hero_carousell/0A2A9586.jpg',
-  '/photos/hero_carousell/0A2A9634.jpg',
-  '/photos/hero_carousell/0A2A9849.jpg',
+  '/photos/hero_carousell/0A2A9586.webp',
+  '/photos/hero_carousell/0A2A9634.webp',
+  '/photos/hero_carousell/0A2A9849.webp',
 ]
 const galleryPhotos = [
-  { file: '0A2A9667.jpg', shape: 'is-wide' },
-  { file: '0A2A9778.jpg', shape: 'is-tall' },
-  { file: '0A2A9793.jpg', shape: 'is-tall' },
-  { file: '0A2A9671.jpg', shape: 'is-wide' },
-  { file: '0A2A9824.jpg', shape: '' },
-  { file: '0A2A9845.jpg', shape: '' },
-  { file: '0A2A9853.jpg', shape: 'is-wide' },
-  { file: '0A2A9946.jpg', shape: 'is-tall' },
-  { file: '0A2A9916.jpg', shape: '' },
-  { file: '0A2A9977.jpg', shape: 'is-wide' },
+  { file: '0A2A9667.webp', shape: 'is-wide' },
+  { file: '0A2A9778.webp', shape: 'is-tall' },
+  { file: '0A2A9793.webp', shape: 'is-tall' },
+  { file: '0A2A9671.webp', shape: 'is-wide' },
+  { file: '0A2A9824.webp', shape: '' },
+  { file: '0A2A9845.webp', shape: '' },
+  { file: '0A2A9853.webp', shape: 'is-wide' },
+  { file: '0A2A9946.webp', shape: 'is-tall' },
+  { file: '0A2A9916.webp', shape: '' },
+  { file: '0A2A9977.webp', shape: 'is-wide' },
 ]
 const galleryDialog = ref(null)
 const selectedGalleryPhoto = ref(null)
