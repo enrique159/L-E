@@ -2235,6 +2235,24 @@ body.gallery-open { overflow: hidden; }
   color: #8a2f2f;
 }
 
+.save-toast {
+  position: fixed;
+  z-index: 1000;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 1rem 1.2rem;
+  background: #3f6250;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.save-toast.is-error {
+  background: #8a2f2f;
+}
+
 .rsvp-card .button:disabled {
   cursor: wait;
   opacity: 0.68;

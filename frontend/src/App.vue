@@ -555,6 +555,9 @@
         <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
     </main>
+    <div v-if="saveToast" class="save-toast" :class="`is-${saveToast.type}`" :role="saveToast.type === 'error' ? 'alert' : 'status'">
+      {{ saveToast.message }}
+    </div>
   </div>
 </template>
 
@@ -673,6 +676,8 @@ const invitation = ref(null)
 const invitationLoading = ref(false)
 const invitationError = ref('')
 const invitationNotice = ref('')
+const saveToast = ref(null)
+let saveToastTimer
 const rsvpDraft = ref([])
 const isInvitationSubmitting = ref(false)
 const rsvpClosedByServer = ref(false)
@@ -859,6 +864,12 @@ function setInvitation(value) {
 
 const hasRsvpChanges = computed(() => partyList.value.some((person, index) => person.rsvp !== rsvpDraft.value[index]))
 
+function showSaveToast(type, message) {
+  window.clearTimeout(saveToastTimer)
+  saveToast.value = { type, message }
+  saveToastTimer = window.setTimeout(() => { saveToast.value = null }, 5000)
+}
+
 async function submitInvitationConfirm() {
   if (!invitation.value || !hasRsvpChanges.value) return
   if (Date.now() >= RSVP_CLOSES_AT || rsvpClosedByServer.value) {
@@ -867,6 +878,7 @@ async function submitInvitationConfirm() {
   }
   isInvitationSubmitting.value = true
   invitationError.value = ''
+  invitationNotice.value = ''
 
   try {
     const response = await fetch(
@@ -881,6 +893,7 @@ async function submitInvitationConfirm() {
 
     if (result.code === 'RSVP_CLOSED') {
       rsvpClosedByServer.value = true
+      showSaveToast('error', 'No pudimos guardar los cambios. Inténtalo de nuevo.')
       return
     }
 
@@ -888,6 +901,7 @@ async function submitInvitationConfirm() {
       setInvitation(result.invitation)
       invitationNotice.value =
         'Tu invitación cambió mientras la veías; ya la actualizamos. Revísala e inténtalo de nuevo.'
+      showSaveToast('error', 'No pudimos guardar los cambios. Inténtalo de nuevo.')
       return
     }
 
@@ -896,10 +910,9 @@ async function submitInvitationConfirm() {
     }
 
     setInvitation(result)
-    invitationNotice.value = '¡Gracias! Guardamos las respuestas de tu invitación.'
-  } catch (error) {
-    invitationError.value =
-      error instanceof Error ? error.message : 'No pudimos guardar tu confirmación.'
+    showSaveToast('success', 'Los cambios se guardaron correctamente.')
+  } catch {
+    showSaveToast('error', 'No pudimos guardar los cambios. Inténtalo de nuevo.')
   } finally {
     isInvitationSubmitting.value = false
   }
@@ -1005,6 +1018,7 @@ onBeforeUnmount(() => {
   document.body.classList.remove('intro-locked')
   document.body.classList.remove('gallery-open')
   window.clearInterval(countdownTimer)
+  window.clearTimeout(saveToastTimer)
   timers.forEach((timer) => window.clearTimeout(timer))
   revealObserver?.disconnect()
   musicPlayer.value?.pause()
