@@ -471,87 +471,29 @@
               </p>
 
               <ul class="invitation-party">
-                <li v-for="person in partyList" :key="person.id">
+                <li v-for="(person, index) in partyList" :key="person.id">
                   <span>{{ person.name }}</span>
-                  <span class="invitation-pill" :class="`is-${person.rsvp}`">
+                  <span v-if="isRsvpClosed" class="invitation-pill" :class="`is-${person.rsvp}`">
                     {{ rsvpLabel(person.rsvp) }}
                   </span>
+                  <select v-else v-model="rsvpDraft[index]" :aria-label="`Asistencia de ${person.name}`" :disabled="isInvitationSubmitting">
+                    <option value="pending">Pendiente</option>
+                    <option value="confirmed">Sí asistirá</option>
+                    <option value="declined">No asistirá</option>
+                  </select>
                 </li>
               </ul>
 
               <p v-if="invitationNotice" class="form-status" role="status">{{ invitationNotice }}</p>
-
-              <div v-if="isRsvpClosed">
-                <p v-if="invitation.rsvp === 'confirmed'" class="invitation-copy">
-                  Tu asistencia está confirmada. ¡Gracias! El plazo para modificar tu respuesta ha terminado;
-                  si surge un imprevisto, avísanos directamente.
-                </p>
-                <p v-else-if="invitation.rsvp === 'pending'" class="invitation-copy">
-                  El plazo para confirmar ha terminado. Como no recibimos tu confirmación,
-                  tu invitación ha caducado y ya no es válida para asistir.
-                </p>
-                <p v-else class="invitation-copy">
-                  Registramos que no podrás asistir. El plazo para cambiar tu respuesta ha terminado.
-                </p>
-              </div>
-
-              <div v-else-if="confirmTarget" class="invitation-verify">
-                <p v-if="confirmTarget === 'confirmed'">
-                  ¿Confirmamos tu asistencia
-                  <template v-if="invitation.companions.length">
-                    y la de tus {{ invitation.companions.length }}
-                    {{ invitation.companions.length === 1 ? 'acompañante' : 'acompañantes' }}</template>?
-                </p>
-                <p v-else>¿Te registramos como que no podrás asistir?</p>
-                <button
-                  class="button button-moss button-full"
-                  type="button"
-                  :disabled="isInvitationSubmitting"
-                  @click="submitInvitationConfirm"
-                >
-                  {{ isInvitationSubmitting ? 'Guardando…' : confirmTarget === 'confirmed' ? 'Sí, confirmar' : 'Sí, avisar' }}
-                </button>
-                <button
-                  class="button button-ghost button-full"
-                  type="button"
-                  :disabled="isInvitationSubmitting"
-                  @click="confirmTarget = null"
-                >
-                  Volver
-                </button>
-              </div>
-
+              <p v-if="isRsvpClosed" class="invitation-copy">
+                El plazo para confirmar o modificar las respuestas ha terminado. Si tienes dudas, comunícate directamente con los novios.
+              </p>
               <div v-else>
-                <p v-if="invitation.rsvp === 'pending'" class="invitation-copy">
-                  Tu respuesta sigue pendiente. Cuando estés lista o listo, confírmanos:
-                </p>
-                <p v-else-if="invitation.rsvp === 'confirmed'" class="invitation-copy">
-                  Tu asistencia está confirmada. Si algo cambia, puedes actualizarla aquí:
-                </p>
-                <p v-else class="invitation-copy">
-                  Registramos que no podrás asistir. Si tus planes cambian, aquí puedes actualizarlo:
-                </p>
-
-                <button
-                  v-if="invitation.rsvp !== 'confirmed'"
-                  class="button button-moss button-full"
-                  type="button"
-                  @click="askConfirm('confirmed')"
-                >
-                  <Heart :size="18" aria-hidden="true" />
-                  {{ invitation.rsvp === 'pending' ? 'Confirmar asistencia' : 'Sí asistiré' }}
+                <p class="invitation-copy">Selecciona la respuesta de cada persona y guarda los cambios.</p>
+                <button class="button button-moss button-full" type="button" :disabled="isInvitationSubmitting || !hasRsvpChanges" @click="submitInvitationConfirm">
+                  {{ isInvitationSubmitting ? 'Guardando…' : 'Guardar respuestas' }}
                 </button>
-                <button
-                  v-if="invitation.rsvp !== 'declined'"
-                  class="button button-ghost button-full"
-                  type="button"
-                  @click="askConfirm('declined')"
-                >
-                  No podré asistir
-                </button>
-                <p v-if="invitation.rsvp === 'pending'" class="invitation-copy invitation-cutoff-note">
-                  ¿No ves tu nombre o tienes dudas? Comunícate directamente con los novios.
-                </p>
+                <p class="invitation-copy invitation-cutoff-note">¿No ves tu nombre o tienes dudas? Comunícate directamente con los novios.</p>
               </div>
 
               <p v-if="invitationError" class="form-status is-error" role="alert">{{ invitationError }}</p>
@@ -734,7 +676,7 @@ const invitation = ref(null)
 const invitationLoading = ref(false)
 const invitationError = ref('')
 const invitationNotice = ref('')
-const confirmTarget = ref(null)
+const rsvpDraft = ref([])
 const isInvitationSubmitting = ref(false)
 const rsvpClosedByServer = ref(false)
 const timers = new Set()
@@ -894,7 +836,6 @@ async function loadInvitation() {
   invitationLoading.value = true
   invitationError.value = ''
   invitationNotice.value = ''
-  confirmTarget.value = null
 
   try {
     const response = await fetch(apiUrl(`/api/invitation/${encodeURIComponent(guestId.value)}`))
@@ -904,7 +845,7 @@ async function loadInvitation() {
       throw new Error(result.message || 'No pudimos abrir tu invitación. Inténtalo de nuevo.')
     }
 
-    invitation.value = result
+    setInvitation(result)
   } catch (error) {
     invitation.value = null
     invitationError.value =
@@ -914,17 +855,16 @@ async function loadInvitation() {
   }
 }
 
-function askConfirm(target) {
-  if (Date.now() >= RSVP_CLOSES_AT || rsvpClosedByServer.value) return
-  invitationError.value = ''
-  invitationNotice.value = ''
-  confirmTarget.value = target
+function setInvitation(value) {
+  invitation.value = value
+  rsvpDraft.value = [value.rsvp, ...value.companions.map((person) => person.rsvp)]
 }
 
+const hasRsvpChanges = computed(() => partyList.value.some((person, index) => person.rsvp !== rsvpDraft.value[index]))
+
 async function submitInvitationConfirm() {
-  if (!invitation.value || !confirmTarget.value) return
+  if (!invitation.value || !hasRsvpChanges.value) return
   if (Date.now() >= RSVP_CLOSES_AT || rsvpClosedByServer.value) {
-    confirmTarget.value = null
     now.value = new Date()
     return
   }
@@ -937,20 +877,18 @@ async function submitInvitationConfirm() {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rsvp: confirmTarget.value, version: invitation.value.version }),
+        body: JSON.stringify({ rsvp: rsvpDraft.value[0], companionRsvps: rsvpDraft.value.slice(1), version: invitation.value.version }),
       },
     )
     const result = await response.json().catch(() => ({}))
 
     if (result.code === 'RSVP_CLOSED') {
       rsvpClosedByServer.value = true
-      confirmTarget.value = null
       return
     }
 
     if (response.status === 409 && result.invitation) {
-      invitation.value = result.invitation
-      confirmTarget.value = null
+      setInvitation(result.invitation)
       invitationNotice.value =
         'Tu invitación cambió mientras la veías; ya la actualizamos. Revísala e inténtalo de nuevo.'
       return
@@ -960,12 +898,8 @@ async function submitInvitationConfirm() {
       throw new Error(result.message || 'No pudimos guardar tu confirmación.')
     }
 
-    invitation.value = result
-    confirmTarget.value = null
-    invitationNotice.value =
-      result.rsvp === 'confirmed'
-        ? '¡Gracias! Tu asistencia quedó confirmada en treenvite.'
-        : 'Anotado, gracias por avisarnos. ¡Te vamos a extrañar!'
+    setInvitation(result)
+    invitationNotice.value = '¡Gracias! Guardamos las respuestas de tu invitación.'
   } catch (error) {
     invitationError.value =
       error instanceof Error ? error.message : 'No pudimos guardar tu confirmación.'

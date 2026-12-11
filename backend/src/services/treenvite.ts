@@ -15,6 +15,7 @@ export interface TreenviteGuest {
   rsvp: TreenviteRsvp
   companions: number
   companionNames: string[] | null
+  companionRsvps: TreenviteRsvp[] | null
   seating: unknown
   dietary: string | null
   notes: string | null
@@ -189,6 +190,7 @@ export interface UpdateTreenviteGuestInput {
   rsvp?: TreenviteRsvp
   companions?: number
   companionNames?: string[] | null
+  companionRsvps?: TreenviteRsvp[] | null
   version: number
 }
 

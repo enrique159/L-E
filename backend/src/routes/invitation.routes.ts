@@ -14,7 +14,8 @@ const invitationIdSchema = z.object({
 })
 
 const confirmSchema = z.object({
-  rsvp: z.enum(['confirmed', 'declined']),
+  rsvp: z.enum(['pending', 'confirmed', 'declined']),
+  companionRsvps: z.array(z.enum(['pending', 'confirmed', 'declined'])).max(20).optional(),
   version: z.number().int().min(1),
 })
 
@@ -36,13 +37,10 @@ interface InvitationPayload {
 }
 
 function toInvitationPayload(guest: TreenviteGuest): InvitationPayload {
-  // Los acompañantes vienen dentro del invitado (companionNames) y comparten
-  // el estado de la invitación. El árbol de parentesco (parentId) es solo
-  // familiar y no define acompañantes.
-  const companions = (guest.companionNames ?? []).map((name, index) => ({
+  const companions = Array.from({ length: guest.companions }, (_, index) => ({
     id: `${guest.id}:companion:${index}`,
-    name,
-    rsvp: guest.rsvp,
+    name: guest.companionNames?.[index] || `Acompañante ${index + 1}`,
+    rsvp: guest.companionRsvps?.[index] ?? 'pending',
   }))
 
   return {
@@ -74,7 +72,13 @@ invitationRouter.post('/:id/confirm', requireOpenRsvp, validateBody(confirmSchem
 
     const current = await getTreenviteGuest(id)
 
-    if (current.rsvp === req.body.rsvp) {
+    const companionRsvps = req.body.companionRsvps as TreenviteGuest['companionRsvps'] | undefined
+    if (companionRsvps && companionRsvps.length !== current.companions) {
+      return res.status(400).json({ code: 'INVALID_COMPANION_RSVPS', message: 'Revisa las respuestas de todos los acompañantes.' })
+    }
+    const currentRsvps = Array.from({ length: current.companions }, (_, index) => current.companionRsvps?.[index] ?? 'pending')
+    if (current.version === req.body.version && current.rsvp === req.body.rsvp &&
+        (!companionRsvps || companionRsvps.every((rsvp, index) => rsvp === currentRsvps[index]))) {
       return res.json(toInvitationPayload(current))
     }
 
@@ -82,8 +86,7 @@ invitationRouter.post('/:id/confirm', requireOpenRsvp, validateBody(confirmSchem
     try {
       saved = await updateTreenviteGuest(id, {
         rsvp: req.body.rsvp,
-        companions: current.companions,
-        companionNames: current.companionNames,
+        ...(companionRsvps ? { companionRsvps } : {}),
         version: req.body.version,
       })
     } catch (error) {

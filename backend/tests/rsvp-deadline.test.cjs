@@ -72,3 +72,44 @@ test('el RSVP cierra al terminar el 20 de diciembre en Mazatlán', async (t) => 
   assert.equal(invitation.status, 200)
   assert.equal(invitation.body.rsvp, 'confirmed')
 })
+
+test('consulta y guarda respuestas independientes de acompañantes', async (t) => {
+  t.mock.method(Date, 'now', () => RSVP_CLOSES_AT - 1)
+  const guest = {
+    id: 'b65418ea-15d4-49a3-9fb1-7d70b7e8f9f2', name: 'Invitado', rsvp: 'confirmed',
+    companions: 3, companionNames: ['Ana', 'Luis'], companionRsvps: ['confirmed', 'declined'], version: 2,
+  }
+  let sent
+  t.mock.method(treenvite, 'getTreenviteGuest', async () => guest)
+  t.mock.method(treenvite, 'updateTreenviteGuest', async (_id, input) => {
+    sent = input
+    return { ...guest, ...input, version: 3 }
+  })
+  const initial = await runRoute(invitationRouter, 'get', '/:id', { params: { id: guest.id } })
+  assert.deepEqual(initial.body.companions.map(({ name, rsvp }) => [name, rsvp]), [
+    ['Ana', 'confirmed'], ['Luis', 'declined'], ['Acompañante 3', 'pending'],
+  ])
+  const confirm = (body) => runRoute(invitationRouter, 'post', '/:id/confirm', { params: { id: guest.id }, body })
+  const response = await confirm({ rsvp: 'confirmed', companionRsvps: ['declined', 'declined', 'confirmed'], version: 2 })
+  assert.deepEqual(sent, { rsvp: 'confirmed', companionRsvps: ['declined', 'declined', 'confirmed'], version: 2 })
+  assert.deepEqual(response.body.companions.map((person) => person.rsvp), ['declined', 'declined', 'confirmed'])
+  assert.equal((await confirm({ rsvp: 'confirmed', companionRsvps: ['confirmed'], version: 2 })).status, 400)
+})
+
+test('devuelve el estado actualizado ante una versión obsoleta', async (t) => {
+  t.mock.method(Date, 'now', () => RSVP_CLOSES_AT - 1)
+  const guest = {
+    id: 'b65418ea-15d4-49a3-9fb1-7d70b7e8f9f2', name: 'Invitado', rsvp: 'confirmed',
+    companions: 1, companionNames: ['Ana'], companionRsvps: ['declined'], version: 3,
+  }
+  t.mock.method(treenvite, 'getTreenviteGuest', async () => guest)
+  t.mock.method(treenvite, 'updateTreenviteGuest', async () => {
+    throw new treenvite.TreenviteError(409, 'INVITATION_VERSION_CONFLICT', 'Conflicto')
+  })
+  const response = await runRoute(invitationRouter, 'post', '/:id/confirm', {
+    params: { id: guest.id }, body: { rsvp: 'confirmed', companionRsvps: ['confirmed'], version: 2 },
+  })
+  assert.equal(response.status, 409)
+  assert.equal(response.body.invitation.companions[0].rsvp, 'declined')
+  assert.equal(response.body.invitation.version, 3)
+})
