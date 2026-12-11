@@ -70,8 +70,11 @@ function choose(value) {
   if (value !== props.modelValue) emit('update:modelValue', value)
   closeAndFocus()
 }
-function handleFocusOut(event) {
-  if (!root.value?.contains(event.relatedTarget)) open.value = false
+function handleFocusOut() {
+  // El foco puede salir antes de que el clic en la etiqueta active el radio.
+  setTimeout(() => {
+    if (!root.value?.contains(document.activeElement)) open.value = false
+  }, 0)
 }
 function handlePointerDown(event) {
   if (!root.value?.contains(event.target)) open.value = false
