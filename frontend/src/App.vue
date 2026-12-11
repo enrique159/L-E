@@ -386,29 +386,9 @@
             <h3>Ven como quieras</h3>
             <p>
               Aquí no hay reglas: elige eso que te hace sentir increíble. La celebración
-              será al aire libre, así que si te sirve, piensa en telas ligeras y calzado
-              cómodo.
+              será al aire libre y en invierno, así que te recomendamos llevar ropa cálida
+              para la noche y calzado cómodo.
             </p>
-            <button
-              class="palette-toggle"
-              type="button"
-              :aria-expanded="paletteVisible"
-              aria-controls="dress-palette"
-              @click="paletteVisible = !paletteVisible"
-            >
-              {{ paletteVisible ? 'Ocultar paleta de colores' : 'Mostrar paleta de colores' }}
-              <ChevronDown :size="16" :class="{ 'is-open': paletteVisible }" aria-hidden="true" />
-            </button>
-            <div id="dress-palette" v-show="paletteVisible">
-              <p class="palette-hint">Por si te inspira, una paleta sutil en nuestros tonos:</p>
-              <div class="palette-row" aria-label="Paleta sugerida">
-                <span style="--swatch: #98aa9d"></span>
-                <span style="--swatch: #c99f9f"></span>
-                <span style="--swatch: #697c70"></span>
-                <span style="--swatch: #2d3536"></span>
-                <span style="--swatch: #d8c9b8"></span>
-              </div>
-            </div>
           </article>
 
           <article class="guide-card gift-card" data-reveal="right">
@@ -647,7 +627,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   Baby,
-  ChevronDown,
   Church,
   Clock3,
   DoorOpen,
@@ -742,7 +721,6 @@ const invitationReady = ref(false)
 const mainContent = ref(null)
 const musicPlayer = ref(null)
 const isMusicPlaying = ref(false)
-const paletteVisible = ref(false)
 const musicUnavailable = ref(false)
 const musicCurrentTime = ref(0)
 const musicDuration = ref(0)
@@ -809,7 +787,7 @@ const recommendations = [
   {
     icon: Trees,
     title: 'Celebración al aire libre',
-    text: 'Elige calzado cómodo y considera una capa ligera para la noche.',
+    text: 'Elige calzado cómodo y lleva ropa cálida para la noche de invierno.',
   },
   {
     icon: UsersRound,

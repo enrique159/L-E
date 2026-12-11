@@ -1904,53 +1904,11 @@ body.gallery-open { overflow: hidden; }
   line-height: 0.96;
 }
 
-.guide-card > p:not(.guide-number, .section-kicker, .reserved-note, .palette-hint) {
+.guide-card > p:not(.guide-number, .section-kicker, .reserved-note) {
   max-width: 34rem;
   margin: 1.6rem 0 0;
   color: rgba(45, 53, 54, 0.75);
   line-height: 1.75;
-}
-
-.palette-toggle {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  margin-top: 1.5rem;
-  background: transparent;
-  color: var(--moss-deep);
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.palette-toggle svg { transition: transform 200ms ease; }
-.palette-toggle svg.is-open { transform: rotate(180deg); }
-
-.palette-row {
-  display: flex;
-  gap: 0.55rem;
-  margin-top: 0.8rem;
-}
-
-.palette-row span {
-  display: block;
-  width: 2.5rem;
-  aspect-ratio: 1;
-  border: 4px solid var(--plaster-light);
-  border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: 0 3px 10px rgba(45, 53, 54, 0.12);
-}
-
-.palette-hint {
-  margin: 1rem 0 0;
-  color: rgba(45, 53, 54, 0.6);
-  font-size: 0.85rem;
-  font-style: italic;
-  line-height: 1.6;
 }
 
 .reserved-note {
@@ -2974,10 +2932,6 @@ img.image-fade.is-loaded { animation: image-fade-in 700ms ease both; }
 
   .event-card a {
     left: 1.5rem;
-  }
-
-  .palette-row span {
-    width: 2rem;
   }
 
   .attendance-options {
