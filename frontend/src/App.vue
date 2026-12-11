@@ -476,11 +476,7 @@
                   <span v-if="isRsvpClosed" class="invitation-pill" :class="`is-${person.rsvp}`">
                     {{ rsvpLabel(person.rsvp) }}
                   </span>
-                  <select v-else v-model="rsvpDraft[index]" :aria-label="`Asistencia de ${person.name}`" :disabled="isInvitationSubmitting">
-                    <option value="pending">Pendiente</option>
-                    <option value="confirmed">Sí asistirá</option>
-                    <option value="declined">No asistirá</option>
-                  </select>
+                  <RsvpDropdown v-else v-model="rsvpDraft[index]" :name="person.name" :disabled="isInvitationSubmitting" />
                 </li>
               </ul>
 
@@ -589,6 +585,7 @@ import {
   X,
 } from '@lucide/vue'
 import { apiUrl } from './config/api'
+import RsvpDropdown from './components/RsvpDropdown.vue'
 
 const imageFadeHandlers = new WeakMap()
 const vImageFade = {

@@ -288,13 +288,75 @@ textarea:focus-visible {
   font-size: 0.9rem;
 }
 
-.invitation-party select {
-  max-width: 55%;
-  padding: 0.45rem;
-  border: 1px solid rgba(45, 53, 54, 0.3);
-  background: #fff;
-  color: #2d3536;
+.rsvp-dropdown {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.rsvp-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(45, 53, 54, 0.16);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.85);
+  color: #5d6560;
   font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rsvp-dropdown-trigger.is-confirmed, .rsvp-dropdown-option.is-confirmed { color: #3f6250; }
+.rsvp-dropdown-trigger.is-declined, .rsvp-dropdown-option.is-declined { color: #8a5656; }
+.rsvp-dropdown-trigger:hover, .rsvp-dropdown-trigger.is-open { border-color: #7e9283; background: #fff; }
+.rsvp-dropdown-trigger:disabled { opacity: 0.6; cursor: wait; }
+.rsvp-dropdown-trigger:focus-visible, .rsvp-dropdown-option:has(input:focus-visible) {
+  outline: 2px solid #617e6c;
+  outline-offset: 2px;
+}
+.rsvp-dropdown-chevron { margin-left: 0.15rem; transition: transform 0.2s ease; }
+.rsvp-dropdown-trigger.is-open .rsvp-dropdown-chevron { transform: rotate(180deg); }
+.rsvp-dropdown-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  width: max(100%, 10.5rem);
+  margin: 0;
+  padding: 0.3rem;
+  border: 1px solid rgba(45, 53, 54, 0.14);
+  border-radius: 0.6rem;
+  background: #fffefa;
+  box-shadow: 0 8px 24px rgba(45, 53, 54, 0.14);
+}
+.rsvp-dropdown-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.35rem;
+  color: #5d6560;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.rsvp-dropdown-option:hover, .rsvp-dropdown-option.is-selected { background: #f0f3ee; }
+.rsvp-dropdown-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rsvp-dropdown-check { margin-left: auto; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .invitation-pill {
