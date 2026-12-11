@@ -1615,9 +1615,9 @@ textarea:focus-visible {
   gap: clamp(3rem, 9vw, 8rem);
   padding: clamp(5.5rem, 10vw, 9rem) max(1.5rem, calc((100vw - 1110px) / 2));
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(var(--mist), var(--eucalyptus));
-  background-size: 5rem 100%, auto;
+    radial-gradient(ellipse at 12% 8%, rgba(251, 250, 244, 0.42), transparent 48%),
+    radial-gradient(ellipse at 88% 90%, rgba(105, 124, 112, 0.18), transparent 50%),
+    linear-gradient(155deg, var(--mist), var(--eucalyptus));
 }
 
 .timeline-heading {
