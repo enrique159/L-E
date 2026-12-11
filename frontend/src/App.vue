@@ -285,7 +285,7 @@
               <Heart v-if="day === 9" :size="42" aria-hidden="true" />
             </span>
           </div>
-          <p>El gran día · 05:30 PM</p>
+          <p>El gran día · 05:00 PM</p>
         </div>
       </section>
 
@@ -339,7 +339,7 @@
             <time>{{ item.time }}</time>
             <div>
               <h3>{{ item.title }}</h3>
-              <p>{{ item.text }}</p>
+              <p v-if="item.text">{{ item.text }}</p>
             </div>
           </article>
         </div>
@@ -704,8 +704,8 @@ const events = [
 ]
 
 const timeline = [
-  { icon: MapPin, time: '05:00 PM', title: 'Llegada', text: 'Recepción de invitados y bienvenida.' },
-  { icon: Heart, time: '05:30 PM', title: 'Ceremonia', text: 'Intercambio de votos en la Parroquia San Juan Bautista.' },
+  { icon: MapPin, time: '05:00 PM', title: 'Llegada a la Parroquia San Juan Bautista', text: '' },
+  { icon: Heart, time: '05:30 PM', title: 'Ceremonia', text: 'Intercambio de votos' },
   { icon: GlassWater, time: '08:30 PM', title: 'Llegada y coctél', text: 'Llegada al salón, fotografías y primeras copas.' },
   { icon: UtensilsCrossed, time: '09:30 PM', title: 'Cena', text: 'Cena servida, brindis y palabras especiales.' },
   { icon: Music2, time: '11:00 PM', title: 'Fiesta', text: 'Abrimos la pista para celebrar juntos.' },
